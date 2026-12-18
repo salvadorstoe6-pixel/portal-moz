@@ -1,0 +1,26 @@
+name: Compilar PORTAL MOZ
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        run: git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/AndroidIDEOfficial/AndroidIDE.git app
+      - name: Trocar nome para PORTAL MOZ
+        working-directory: app
+        run: |
+          sed -i 's#>AndroidIDE</string>#>PORTAL MOZ</string>#' core/app/src/main/res/values/strings.xml core/resources/src/main/res/values/strings.xml
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Compilar APK
+        working-directory: app
+        run: |
+          chmod +x gradlew
+          ./gradlew :core:app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PORTAL-MOZ-apk
+          path: app/core/app/build/outputs/apk/debug/*.apk
